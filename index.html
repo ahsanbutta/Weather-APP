@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="search">
+            <input type="text" placeholder="enter your city" spellcheck="false">
+
+            <button><img src="images/search.png"></button>
+        </div>
+        <div class="intro">
+
+            <img src="/images/rain.png" class="weader_icon">
+
+            <h1 class="temp">22°C</h1>
+            <h2 class="city">New York</h2>
+            <h3 class="time">--:--</h3>
+
+        </div>
+        <div class="detail">
+            <div class="col">
+                <img src="/images/humidity.png">
+
+                <div>
+                    <p class="humidity">50%</p>
+                    <p>Humidity</p>
+                </div>
+            </div>
+            <div class="col ">
+                <img src="/images/wind.png">
+
+                <div>
+                    <p class="Wind">18 Km/h</p>
+                    <p>Wind Speed</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const Apikey = "f24db1260c505a92779e3e64ae845300";
+        const apiurl = "https://api.openweathermap.org/data/2.5/weather?units=metric&q=";
+
+        const searchbox = document.querySelector(".search input");
+        const searchbtn = document.querySelector(".search button");
+        const weathericon = document.querySelector(".weader_icon");
+
+        async function checkWeather(city) {
+            if (!city) {
+                alert("Please enter a city name!");
+                return;
+            }
+
+            const response = await fetch(apiurl + city + `&appid=${Apikey}`);
+            const data = await response.json();
+            console.log(data);
+
+            if (data.cod != 200) {
+                document.querySelector(".city").innerHTML = "City not found!";
+                document.querySelector(".temp").innerHTML = "-";
+                document.querySelector(".humidity").innerHTML = "-";
+                document.querySelector(".Wind").innerHTML = "-";
+                weathericon.src = "images/default.png";
+                return;
+            }
+
+            document.querySelector(".city").innerHTML = data.name;
+            document.querySelector(".temp").innerHTML = Math.round(data.main.temp) + "°C";
+            document.querySelector(".humidity").innerHTML = data.main.humidity + "%";
+            document.querySelector(".Wind").innerHTML = data.wind.speed + " km/h";
+
+
+            function startClock(timezoneOffset) {
+                if (window.clockInterval) clearInterval(window.clockInterval);
+                window.clockInterval = setInterval(() => {
+                    const now = new Date();
+                    const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+
+
+                    const localTime = new Date(utc + timezoneOffset * 1000);
+
+
+                    const options = { hour: "2-digit", minute: "2-digit", hour12: true };
+                    document.querySelector(".time").innerHTML = localTime.toLocaleTimeString("en-US", options);
+                }, 1000);
+ 
+            }
+
+            startClock(data.timezone);
+            if (data.weather[0].main === "Clouds") {
+                weathericon.src = "images/clouds.png";
+            } else if (data.weather[0].main === "Clear") {
+                weathericon.src = "images/clear.png";
+            } else if (data.weather[0].main === "Rain") {
+                weathericon.src = "images/rain.png";
+            } else if (data.weather[0].main === "Drizzle") {
+                weathericon.src = "images/drizzle.png";
+            } else if (data.weather[0].main === "Mist") {
+                weathericon.src = "images/mist.png";
+            } else {
+                weathericon.src = "images/default.png"; // fallback
+            }
+        }
+
+        searchbtn.addEventListener("click", () => {
+            checkWeather(searchbox.value);
+
+        });
+    </script>
+
+</body>
+
+</html>
